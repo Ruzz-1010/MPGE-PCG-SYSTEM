@@ -8,7 +8,7 @@ This static draft demonstrates a centralized vessel-record dashboard for nine st
 
 ## Current Features
 
-- Practical role-and-station entry screen
+- Username/password demonstration sign-in with automatic role and station assignment
 - Role-aware workspaces for Regional Admin, Station Admin, Inspector Personnel, Records Officer, and IT System Administrator
 - Dashboard with station-scoped metrics, recent activity, and work queue
 - Vessel Registry with authorized records, filters, status, and registration draft form
@@ -35,11 +35,13 @@ docs/
 
 ## Run Locally
 
-Open `dist/index.html` in a modern web browser.
+Open `dist/index.html` in a modern web browser, or serve the `dist` folder with a local HTTP server.
+
+Demo usernames: `admin` (Regional Admin), `inspector` (Puerto Princesa), `station` (Puerto Princesa), `records` (San Vicente), and `technical` (IT System Administrator). All use the public demo password `demo123`. Role and station are derived from the account, not chosen on the login form.
 
 ## Important Implementation Note
 
-The current role switcher is a **frontend demonstration only**. In the production system, permissions must be enforced by the backend API and PostgreSQL database; hiding a button in the browser is not security.
+The current sign-in is a **frontend demonstration only**. Use public sample credentials, never real agency credentials. In the production system, permissions must be enforced by the backend API and PostgreSQL database; hiding a button in the browser is not security.
 
 ## Next Build Steps
 
