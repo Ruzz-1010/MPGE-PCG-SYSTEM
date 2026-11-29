@@ -100,19 +100,23 @@ function panel(title,icon,body,link){return '<article class="panel"><div class="
 function quick(label,icon,attr,value){return '<button class="quick-action" '+attr+'="'+value+'">'+uiIcon(icon)+label+'<span class="quick-arrow">'+uiIcon("arrow")+'</span></button>';}
 function dashboardView(){
  const role=roles[state.role], inspector=state.role==="inspector", technical=state.role==="technical", vs=authorizedRows(vessels), ins=authorizedRows(inspections), ds=scopedDocuments();
- const header='<div class="dash-header"><div><p class="section-label">MEPG PALAWAN · DASHBOARD</p><h1>'+(inspector?"Inspector Dashboard":technical?"Technical Dashboard":"Welcome, "+safe(role.label)+"!")+'</h1><p>'+safe(role.allStations?"All authorized stations":state.station+" Station")+' · Centralized vessel records and inspection management</p></div><span class="demo-label">Thesis prototype · Sample data</span></div>';
+ const header='<div class="dash-header"><div><p class="section-label">DASHBOARD</p><h1>'+(inspector?"Inspector Dashboard":technical?"Technical Dashboard":state.role==="records"?"Welcome, Records Officer!":"Welcome, Administrator!")+'</h1><p>'+safe(role.allStations?"All authorized stations":state.station+" Station")+' · System overview of vessel records, inspections and documents</p></div><span class="demo-label">Thesis prototype · Sample data</span></div>';
  const banner=inspector?'<section class="inspector-banner"><div class="banner-copy"><h2>Welcome, Inspector!</h2><p>Retrieve vessel information, conduct digital inspections and review document status.</p></div><svg class="banner-art" viewBox="0 0 480 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6fa5c2" d="M0 90 70 34 120 62 190 9 270 72 350 30 480 86V140H0Z"/><path fill="#1c527e" d="M0 92 95 61 150 85 235 43 315 84 420 55 480 81V140H0Z"/><path fill="#15517e" d="M0 98H480V140H0Z"/><g transform="translate(300 55)"><path fill="#f4f8fc" d="M0 43h149l-17 16H20z"/><path fill="#d7e6f4" d="M35 43V23h67v20M55 23V8h27v15"/><path fill="#244b72" d="M41 28h15v10H41zm21 0h15v10H62zm21 0h13v10H83z"/><path stroke="#fff" d="M69 8V0"/></g></svg></section>':'';
  if(technical)return header+'<section class="metric-grid dash-metrics">'+metric("Participating stations",stations.length,"Sample station directory","blue","building")+metric("Online stations",stations.filter(s=>s.status==="Online").length,"Sample connectivity","green","shield")+metric("Backup","Demo","No backup executed","amber","database")+metric("Audit","Demo","Sample history","red","clipboard")+'</section>'+panel("Technical workspace","shield",'<div class="panel-body quick-actions">'+quick("Backup & recovery","database","data-view-link","backup")+quick("Audit trail","clipboard","data-view-link","audit")+quick("Stations","building","data-view-link","stations")+'</div>');
- const metrics='<section class="metric-grid dash-metrics">'+metric(inspector?"Vessels in scope":"Registered vessels",vs.length,"Sample registry records","blue","ship")+metric(inspector?"Inspection records":"Reviewed inspections",inspector?ins.length:ins.filter(i=>i.status==="Reviewed").length,"Sample inspection history","green","clipboard")+metric("Pending reviews",ins.filter(i=>i.status!=="Reviewed").length,"Draft, submitted or returned","amber","clock")+metric("Document alerts",ds.filter(d=>d.status!=="Valid").length,"Expired or expiring soon","red","file")+'</section>';
+ const registered=metric(inspector?"Vessels Monitored":"Total Registered Vessels",vs.length,"Sample registry records","blue","ship");
+ const reviewed=metric(inspector?"Inspection Records":"Reviewed Inspections",inspector?ins.length:ins.filter(i=>i.status==="Reviewed").length,"Sample inspection history","green","shield");
+ const pending=metric(inspector?"Pending Reports":"Pending Inspections",ins.filter(i=>i.status!=="Reviewed").length,"Draft, submitted or returned","amber","clipboard");
+ const expiring=metric(inspector?"Document Alerts":"Expiring / Expired Documents",ds.filter(d=>d.status!=="Valid").length,"Expired or expiring soon","red","file");
+ const metrics='<section class="metric-grid dash-metrics">'+registered+(inspector?reviewed+pending+expiring:pending+expiring+reviewed)+'</section>';
  const rows=ins.map(i=>'<tr><td class="primary-cell">'+safe(i.vessel)+'<span class="secondary-line">'+safe(i.id)+'</span></td><td>'+safe(i.date)+'</td><td>'+safe(role.allStations?i.station:i.inspector)+'</td><td>'+badge(i.status)+'</td><td><button class="icon-button" data-view-link="inspections" aria-label="Open inspections">'+uiIcon("eye")+'</button></td></tr>').join("");
  const table=panel("Recent inspections","clipboard",'<div class="table-wrap dash-table"><table class="data-table"><thead><tr><th>Vessel / ID</th><th>Date</th><th>'+(role.allStations?"Station":"Inspector")+'</th><th>Status</th><th>Action</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">No sample inspections in this scope.</td></tr>')+'</tbody></table></div>',"inspections");
  const search=panel("Vessel search","ship",'<div class="panel-body"><form id="dashSearchForm" class="dash-search-form"><input name="query" aria-label="Vessel search" placeholder="Vessel name, registration or ID" required><button class="button button-primary">Search</button></form></div>');
- const actions=panel("Quick actions","shield",'<div class="panel-body quick-actions">'+(inspector?quick("New inspection","clipboard","data-action","new-inspection")+quick("QR identifier lookup (demo)","qr","data-action","qr-lookup"):'')+quick("Search vessel","search","data-view-link","vessels")+quick("Review documents","file","data-view-link","documents")+(role.views.includes("reports")?quick("Generate report","chart","data-view-link","reports"):'')+'</div>');
+ const actions=panel("Quick actions","shield",'<div class="panel-body quick-actions">'+(inspector?quick("QR Code Lookup (Demo)","qr","data-action","qr-lookup")+quick("New Inspection","clipboard","data-action","new-inspection"):'')+quick("Search Vessel","search","data-view-link","vessels")+quick("Review Documents","file","data-view-link","documents")+(role.views.includes("reports")?quick("Generate report","chart","data-view-link","reports"):'')+'</div>');
  const groups=[["Active","#25955b"],["For review","#e5a322"],["Inactive","#899bb2"]].map(([name,color])=>({name,color,n:vs.filter(v=>v.status===name).length}));let offset=0;const stops=groups.map(g=>{const x=offset;offset+=vs.length?g.n/vs.length*100:0;return g.color+" "+x+"% "+offset+"%";}).join(",");
  const chart=panel("Vessel status","ship",'<div class="panel-body status-layout"><div class="status-donut" style="background:'+(vs.length?"conic-gradient("+stops+")":"#e4ebf3")+'" role="img" aria-label="Sample vessel status distribution"><div class="donut-center"><strong>'+vs.length+'</strong><small>Total vessels</small></div></div><div class="status-legend">'+groups.map(g=>'<div class="legend-row"><span class="legend-dot" style="background:'+g.color+'"></span><span>'+g.name+'</span><strong>'+g.n+'</strong></div>').join("")+'</div></div>',"vessels");
  const alerts=[...ds.filter(d=>d.status!=="Valid").map(d=>({title:d.status==="Expired"?"Document expired":"Document renewal reminder",detail:d.vessel+" · "+d.type+" · "+d.expiry,icon:"file",tone:d.status==="Expired"?"red":"amber"})),...ins.filter(i=>i.status==="Submitted"||i.status==="Returned").map(i=>({title:i.status==="Returned"?"Inspection returned":"Inspection awaiting review",detail:i.vessel+" · "+i.id,icon:"clipboard",tone:"amber"}))];
  const notices=panel("Recent notifications","bell",'<div class="panel-body activity-list">'+(alerts.map(r=>'<div class="activity-item"><span class="activity-icon tone-'+r.tone+'">'+uiIcon(r.icon)+'</span><div><strong>'+safe(r.title)+'</strong><p>'+safe(r.detail)+'</p></div><span class="small muted">Sample</span></div>').join("")||'<p class="small muted">No sample alerts in this workspace.</p>')+'</div>',"notifications");
- return header+banner+metrics+'<section class="dashboard-grid"><div class="dash-column">'+table+search+'</div><div class="dash-column">'+(inspector?actions+notices:chart+actions)+'</div></section>'+(!inspector?'<section class="dash-full">'+notices+'</section>':'');
+ return header+banner+metrics+'<section class="dashboard-grid"><div class="dash-column">'+table+(inspector?search:"")+'</div><div class="dash-column">'+(inspector?actions+notices:chart)+'</div></section>'+(!inspector?'<section class="dash-full">'+notices+'</section>':'')+'<p class="dashboard-note">Thesis prototype · Illustrative sample records only. Not an official PCG system.</p>';
 }
 function vesselsView() {
   const rows = authorizedRows(vessels).map(v => `<tr><td class="primary-cell">${v.name}<span class="secondary-line">${v.id}</span></td><td>${v.registration}</td><td>${v.type}</td><td>${v.station}</td><td>${badge(v.status)}</td><td><button class="row-action" data-action="view-vessel">Open record</button></td></tr>`).join("");
@@ -199,7 +203,13 @@ const renderers = { dashboard: dashboardView, vessels: vesselsView, inspections:
 function renderView(view) {
   if (!roles[state.role].views.includes(view)) view = "dashboard";
   state.view = view;
-  document.querySelector("#currentViewLabel").textContent = viewNames[view];
+  appShell.classList.toggle("inspector-dashboard",state.role==="inspector");
+  appShell.classList.toggle("admin-dashboard",["regional","station","records"].includes(state.role));
+  const title=document.querySelector("#currentViewLabel");
+  title.textContent=view==="dashboard"?(state.role==="inspector"?"Inspector Dashboard":"MEPG VesselWatch"):viewNames[view];
+  document.querySelector("#inspectorSubtitle").textContent=view==="dashboard"&&state.role==="inspector"?"Conduct inspections, verify vessel information, and manage inspection records.":"";
+  document.querySelector("#globalSearch").parentElement.classList.toggle("is-hidden",!roles[state.role].views.includes("vessels") || (state.role==="inspector"&&view==="dashboard"));
+  document.querySelector(".brand-description").classList.toggle("is-hidden",view!=="dashboard");
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("is-active", item.dataset.view === view));
   viewContainer.innerHTML = renderers[view]();
   viewContainer.focus({ preventScroll: true });
@@ -211,6 +221,8 @@ function applyRole() {
   const role = roles[state.role];
   document.querySelector("#accountInitials").textContent = role.initials;
   document.querySelector("#accountRole").textContent = role.label;
+  document.querySelector("#topbarInitials").textContent = role.initials;
+  document.querySelector("#topbarRoleText").textContent = ["regional","station"].includes(state.role)?"Administrator":state.role==="inspector"?"Inspector":role.label;
   document.querySelector("#accountStation").textContent = role.allStations ? "All authorized stations" : `${state.station} Station`;
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("is-hidden", !role.views.includes(item.dataset.view)));
   renderView("dashboard");
@@ -291,6 +303,7 @@ const navIcons={dashboard:"home",vessels:"ship",inspections:"clipboard",document
 document.querySelectorAll(".nav-item").forEach(b=>{const i=b.querySelector("span");if(i)i.innerHTML=uiIcon(navIcons[b.dataset.view]);});
 document.querySelector(".global-search span").innerHTML=uiIcon("search");
 document.querySelector(".notification-button").innerHTML=uiIcon("bell")+'<span class="notice-dot"></span>';
+document.querySelector("#topbarAccount").addEventListener("click",()=>document.querySelector("#signOutButton").click());
 viewContainer.addEventListener("click", event => {
   const viewLink = event.target.closest("[data-view-link]");
   if (viewLink) return renderView(viewLink.dataset.viewLink);
