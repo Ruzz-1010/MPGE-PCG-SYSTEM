@@ -31,3 +31,16 @@
   .access-content { width: calc(100% - 28px); }
   .access-points { display: none; }
 }
+
+/* Simplified account-based demo login */
+.access-card { border-radius:20px; padding:clamp(24px,4vw,42px); gap:19px; }
+.access-card-head h2 {font-size:2rem;letter-spacing:-.04em;color:#0b2c55;}
+.access-card-head > p:last-child {font-size:.86rem;line-height:1.5;}
+.access-card .field {font-size:.85rem;color:#1c3556;}
+.access-card .field input {min-height:48px;border-color:#cbd9ea;border-radius:9px;font-size:.92rem;padding:10px 13px;}
+.access-card .button-primary {min-height:49px;font-size:1rem;}
+.demo-credentials {border-top:1px solid #e1e8f3;padding-top:15px;color:#455b76;font-size:.76rem;line-height:1.65;overflow-wrap:anywhere;}
+.demo-credentials strong {color:#193b65;}
+.demo-credentials code {color:#0b2c55;background:#edf3fb;border-radius:4px;padding:2px 4px;}
+.access-error {font-size:.83rem;line-height:1.45;color:#a52a34;background:#fff1f2;border-radius:8px;padding:10px 12px;}
+.access-error[hidden] {display:none;}

@@ -39,6 +39,8 @@ const operations = [
 ];
 
 const users = [
+  { name: "Demo Regional Administrator", username: "admin", role: "Regional Admin", station: "All authorized stations", status: "Active" },
+  { name: "Demo Technical Administrator", username: "technical", role: "IT System Administrator", station: "All authorized stations", status: "Active" },
   { name: "Maria D. Reyes", username: "mdreyes", role: "Station Admin", station: "Puerto Princesa", status: "Active" },
   { name: "Allan P. Santos", username: "apsantos", role: "Inspector Personnel", station: "Puerto Princesa", status: "Active" },
   { name: "Lea M. Ramos", username: "lmramos", role: "Records Officer", station: "San Vicente", status: "Active" },
@@ -270,18 +272,44 @@ function operationForm(type) {
   return `<div class="form-grid">${formField("Registered vessel", `<select>${vesselOptions()}</select>`, true)}${formField("Operation location", `<input placeholder="Port, depot, terminal, or anchorage" />`)}${formField("Operation date", `<input type="date" />`)}${formField(isBunkering ? "POL product" : "Product name", `<input placeholder="Approved product name" />`)}${formField("Volume in liters", `<input type="number" min="0" placeholder="0" />`)}${formField("Vessel master / authorized representative", `<input placeholder="Full name" />`, true)}<div class="field full">Required document checklist<div class="checklist">${docs.map(d => `<label><input type="checkbox" /> ${d}</label>`).join("")}</div></div></div>`;
 }
 
-document.querySelector("#accessRole").addEventListener("change", event => {
-  document.querySelector("#accessStation").disabled = roles[event.target.value].allStations;
-});
+// Public demo credentials only; never use this client-side mechanism in production.
+const demoAliases = Object.freeze({ inspector: "apsantos", station: "mdreyes", records: "lmramos" });
+function resolveDemoAccount(username, password) {
+  if (password !== "demo123") return null;
+  const entered = String(username).trim().toLowerCase();
+  const canonical = Object.hasOwn(demoAliases, entered) ? demoAliases[entered] : entered;
+  const account = users.find(u => u.username.toLowerCase() === canonical && u.status === "Active");
+  if (!account) return null;
+  const role = Object.keys(roles).find(key => roles[key].label === account.role);
+  if (!role || (!roles[role].allStations && !stations.some(s => s.name === account.station))) return null;
+  return { role, station: account.station };
+}
 
-document.querySelector("#accessForm").addEventListener("submit", event => {
+const accessForm = document.querySelector("#accessForm");
+const accessError = document.querySelector("#accessError");
+function clearAccessError() {
+  accessError.hidden = true;
+  accessError.textContent = "";
+}
+accessForm.addEventListener("input", clearAccessError);
+accessForm.addEventListener("submit", event => {
   event.preventDefault();
-  state.role = document.querySelector("#accessRole").value;
-  state.station = document.querySelector("#accessStation").value;
+  clearAccessError();
+  const passwordInput = document.querySelector("#accessPassword");
+  const account = resolveDemoAccount(document.querySelector("#accessUsername").value, passwordInput.value);
+  passwordInput.value = "";
+  if (!account) {
+    accessError.textContent = "Invalid demo credentials or inactive account.";
+    accessError.hidden = false;
+    passwordInput.focus();
+    return;
+  }
+  state.role = account.role;
+  state.station = account.station;
   accessPage.classList.add("is-hidden");
   appShell.classList.remove("is-hidden");
   applyRole();
-  showToast(`Signed in as ${roles[state.role].label}.`);
+  showToast("Signed in as " + roles[state.role].label + ".");
 });
 
 document.querySelectorAll(".nav-item").forEach(item => item.addEventListener("click", () => renderView(item.dataset.view)));
@@ -290,6 +318,11 @@ document.querySelector("#signOutButton").addEventListener("click", () => {
   appShell.classList.add("is-hidden");
   accessPage.classList.remove("is-hidden");
   sidebar.classList.remove("is-open");
+  accessForm.reset();
+  clearAccessError();
+  viewContainer.innerHTML = "";
+  document.querySelector("#globalSearch").value = "";
+  document.querySelector("#accessUsername").focus();
 });
 
 document.querySelector("[data-open-view='notifications']").addEventListener("click", () => renderView("notifications"));

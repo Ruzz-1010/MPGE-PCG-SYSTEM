@@ -8,8 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/base.css?v=7" />
-    <link rel="stylesheet" href="assets/css/roles.css?v=7" />
+    <link rel="stylesheet" href="assets/css/base.css?v=8" />
+    <link rel="stylesheet" href="assets/css/roles.css?v=8" />
   </head>
   <body>
     <section class="access-page" id="accessPage">
@@ -35,34 +35,25 @@
 
         <form class="access-card" id="accessForm">
           <div class="access-card-head">
-            <p class="section-label">PROTOTYPE SIGN IN</p>
-            <h2>Select a demonstration account</h2>
-            <p>No password is required in this static prototype.</p>
+            <p class="section-label">MEPG VESSELWATCH</p>
+            <h2>Sign In</h2>
+            <p>Enter your demonstration account credentials. Your assigned role and station are applied automatically.</p>
           </div>
-          <label class="field">Account role
-            <select id="accessRole">
-              <option value="regional">Regional Admin</option>
-              <option value="station">Station Admin</option>
-              <option value="inspector" selected>Inspector Personnel</option>
-              <option value="records">Records Officer</option>
-              <option value="technical">IT System Administrator</option>
-            </select>
+          <label class="field" for="accessUsername">Username
+            <input id="accessUsername" name="username" type="text" placeholder="Enter username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
           </label>
-          <label class="field">Assigned station
-            <select id="accessStation">
-              <option>Puerto Princesa</option>
-              <option>El Nido</option>
-              <option>Taytay</option>
-              <option>Coron</option>
-              <option>San Vicente</option>
-              <option>Roxas</option>
-              <option>Brooke's Point</option>
-              <option>Quezon</option>
-              <option>Balabac</option>
-            </select>
+          <label class="field" for="accessPassword">Password
+            <input id="accessPassword" name="password" type="password" placeholder="Enter demo password" autocomplete="current-password" required />
           </label>
-          <button class="button button-primary button-block" type="submit">Enter VesselWatch</button>
-          <p class="form-note">Sample data only. Production access requires secure individual accounts, password hashing, and MFA for privileged users.</p>
+          <p id="accessError" class="access-error" role="alert" hidden></p>
+          <button class="button button-primary button-block" type="submit">Sign In</button>
+          <div class="demo-credentials">
+            <strong>Public demo accounts</strong>
+            <p>Administrator: <code>admin</code> · Inspector: <code>inspector</code></p>
+            <p>Other roles: <code>station</code>, <code>records</code>, <code>technical</code></p>
+            <p>Demo password: <code>demo123</code></p>
+          </div>
+          <p class="form-note">Static thesis prototype only. Do not enter real PCG credentials. Production authentication and authorization will be enforced by the backend.</p>
         </form>
       </main>
       <footer class="access-footer">Thesis prototype · Requirements pending stakeholder validation</footer>
@@ -133,6 +124,6 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="assets/js/app.js?v=7"></script>
+    <script src="assets/js/app.js?v=8"></script>
   </body>
 </html>
