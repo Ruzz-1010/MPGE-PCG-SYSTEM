@@ -61,6 +61,8 @@ const viewNames = {
 
 const statusClass = value => {
   const text = value.toLowerCase();
+  if (text === "inactive") return "status-gray";
+  if (text === "deactivated") return "status-red";
   if (["active", "valid", "verified", "reviewed", "online", "successful"].some(x => text.includes(x))) return "status-green";
   if (["expired", "returned", "failed", "deactivated"].some(x => text.includes(x))) return "status-red";
   if (["soon", "limited", "pending", "for review", "submitted"].some(x => text.includes(x))) return "status-amber";
@@ -88,35 +90,34 @@ function authorizedRows(rows, stationKey = "station") {
   return roles[state.role].allStations ? rows : rows.filter(row => row[stationKey] === state.station);
 }
 
-function dashboardView() {
-  const stationScope = roles[state.role].allStations ? "all participating stations" : `${state.station} Station`;
-  const stationRecord = stations.find(station => station.name === state.station) || stations[0];
-  const totals = roles[state.role].allStations
-    ? { vessels: 2846, inspections: 17, reviews: 12 }
-    : { vessels: stationRecord.vessels, inspections: stationRecord.inspections, reviews: Math.max(2, Math.round(stationRecord.inspections / 3)) };
-  const activityScope = roles[state.role].allStations ? "Authorized regional activity" : `${state.station} Station`;
-  return `${pageHeader("AUTHORIZED WORKSPACE", "Dashboard", `Current overview for ${stationScope}. Figures use sample data in this thesis prototype.`, `<button class="button button-secondary" data-action="refresh">Refresh</button>`)}
-    <section class="metric-grid">
-      <article class="metric-card"><span class="metric-name">Registered vessels</span><strong>${totals.vessels.toLocaleString()}</strong><small>Authorized record scope</small></article>
-      <article class="metric-card warning"><span class="metric-name">Pending reviews</span><strong>${totals.reviews}</strong><small>Inspections and documents</small></article>
-      <article class="metric-card"><span class="metric-name">Inspections today</span><strong>${totals.inspections}</strong><small>Draft, submitted, and reviewed</small></article>
-      <article class="metric-card alert"><span class="metric-name">Document alerts</span><strong>34</strong><small>Expired or nearing expiration</small></article>
-    </section>
-    <section class="content-grid">
-      <article class="panel"><div class="panel-head"><div><h2>Recent record activity</h2><p>Latest authorized activity in your scope</p></div><button class="panel-link" data-view-link="audit">View audit trail</button></div><div class="panel-body activity-list">
-        <div class="activity-item"><span class="activity-icon">IN</span><div><strong>Inspection record submitted for review</strong><p>${activityScope}</p></div><time>09:42</time></div>
-        <div class="activity-item"><span class="activity-icon">DC</span><div><strong>Vessel document validity reviewed</strong><p>${activityScope}</p></div><time>09:18</time></div>
-        <div class="activity-item"><span class="activity-icon">OP</span><div><strong>Vessel operation draft recorded</strong><p>${activityScope}</p></div><time>08:35</time></div>
-        <div class="activity-item"><span class="activity-icon">VR</span><div><strong>Vessel profile information updated</strong><p>${activityScope}</p></div><time>Yesterday</time></div>
-      </div></article>
-      <article class="panel"><div class="panel-head"><div><h2>Work queue</h2><p>Items requiring authorized action</p></div></div><div class="panel-body queue-list">
-        <div class="queue-item"><div><strong>3 inspection submissions</strong><p>Waiting for station review</p></div>${badge("Pending")}</div>
-        <div class="queue-item"><div><strong>7 documents expiring soon</strong><p>Within the sample 30-day threshold</p></div>${badge("Expiring soon")}</div>
-        <div class="queue-item"><div><strong>2 returned records</strong><p>Require correction and resubmission</p></div>${badge("Returned")}</div>
-      </div></article>
-    </section>`;
-}
 
+const icons={ship:'<path d="M3 16l9-4 9 4-3 5H6zM6 15V7h12v8M10 7V3h4v4"/>',home:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/>',clipboard:'<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h6"/>',bell:'<path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zM10 20h4"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h4v4h-7z"/>',chart:'<path d="M4 3v18h17M8 16v-5m5 5V6m5 10v-8"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',building:'<path d="M3 21h18M6 21V4h12v17M9 8h1m4 0h1M9 12h1m4 0h1"/>',arrow:'<path d="m9 6 6 6-6 6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'};
+const uiIcon=n=>'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[n]||icons.file)+'</svg>';
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function scopedDocuments(){const names=new Set(authorizedRows(vessels).map(v=>v.name));return roles[state.role].allStations?documents:documents.filter(d=>names.has(d.vessel));}
+function metric(name,value,detail,tone,icon){return '<article class="metric-card tone-'+tone+'"><div class="metric-top"><span class="metric-symbol">'+uiIcon(icon)+'</span><span class="metric-name">'+name+'</span></div><strong>'+value+'</strong><small>'+detail+'</small></article>';}
+function panel(title,icon,body,link){return '<article class="panel"><div class="panel-head"><h2>'+uiIcon(icon)+title+'</h2>'+(link&&roles[state.role].views.includes(link)?'<button class="panel-link" data-view-link="'+link+'">View all '+uiIcon("arrow")+'</button>':'')+'</div>'+body+'</article>';}
+function quick(label,icon,attr,value){return '<button class="quick-action" '+attr+'="'+value+'">'+uiIcon(icon)+label+'<span class="quick-arrow">'+uiIcon("arrow")+'</span></button>';}
+function dashboardView(){
+ const role=roles[state.role], inspector=state.role==="inspector", technical=state.role==="technical", vs=authorizedRows(vessels), ins=authorizedRows(inspections), ds=scopedDocuments();
+ const header='<div class="dash-header"><div><p class="section-label">DASHBOARD</p><h1>'+(inspector?"Inspector Dashboard":technical?"Technical Dashboard":state.role==="records"?"Welcome, Records Officer!":"Welcome, Administrator!")+'</h1><p>'+safe(role.allStations?"All authorized stations":state.station+" Station")+' · System overview of vessel records, inspections and documents</p></div><span class="demo-label">Thesis prototype · Sample data</span></div>';
+ const banner=inspector?'<section class="inspector-banner"><div class="banner-copy"><h2>Welcome, Inspector!</h2><p>Retrieve vessel information, conduct digital inspections and review document status.</p></div><svg class="banner-art" viewBox="0 0 480 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6fa5c2" d="M0 90 70 34 120 62 190 9 270 72 350 30 480 86V140H0Z"/><path fill="#1c527e" d="M0 92 95 61 150 85 235 43 315 84 420 55 480 81V140H0Z"/><path fill="#15517e" d="M0 98H480V140H0Z"/><g transform="translate(300 55)"><path fill="#f4f8fc" d="M0 43h149l-17 16H20z"/><path fill="#d7e6f4" d="M35 43V23h67v20M55 23V8h27v15"/><path fill="#244b72" d="M41 28h15v10H41zm21 0h15v10H62zm21 0h13v10H83z"/><path stroke="#fff" d="M69 8V0"/></g></svg></section>':'';
+ if(technical)return header+'<section class="metric-grid dash-metrics">'+metric("Participating stations",stations.length,"Sample station directory","blue","building")+metric("Online stations",stations.filter(s=>s.status==="Online").length,"Sample connectivity","green","shield")+metric("Backup","Demo","No backup executed","amber","database")+metric("Audit","Demo","Sample history","red","clipboard")+'</section>'+panel("Technical workspace","shield",'<div class="panel-body quick-actions">'+quick("Backup & recovery","database","data-view-link","backup")+quick("Audit trail","clipboard","data-view-link","audit")+quick("Stations","building","data-view-link","stations")+'</div>');
+ const registered=metric(inspector?"Vessels Monitored":"Total Registered Vessels",vs.length,"Sample registry records","blue","ship");
+ const reviewed=metric(inspector?"Inspection Records":"Reviewed Inspections",inspector?ins.length:ins.filter(i=>i.status==="Reviewed").length,"Sample inspection history","green","shield");
+ const pending=metric(inspector?"Pending Reports":"Pending Inspections",ins.filter(i=>i.status!=="Reviewed").length,"Draft, submitted or returned","amber","clipboard");
+ const expiring=metric(inspector?"Document Alerts":"Expiring / Expired Documents",ds.filter(d=>d.status!=="Valid").length,"Expired or expiring soon","red","file");
+ const metrics='<section class="metric-grid dash-metrics">'+registered+(inspector?reviewed+pending+expiring:pending+expiring+reviewed)+'</section>';
+ const rows=ins.map(i=>'<tr><td class="primary-cell">'+safe(i.vessel)+'<span class="secondary-line">'+safe(i.id)+'</span></td><td>'+safe(i.date)+'</td><td>'+safe(role.allStations?i.station:i.inspector)+'</td><td>'+badge(i.status)+'</td><td><button class="icon-button" data-view-link="inspections" aria-label="Open inspections">'+uiIcon("eye")+'</button></td></tr>').join("");
+ const table=panel("Recent inspections","clipboard",'<div class="table-wrap dash-table"><table class="data-table"><thead><tr><th>Vessel / ID</th><th>Date</th><th>'+(role.allStations?"Station":"Inspector")+'</th><th>Status</th><th>Action</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">No sample inspections in this scope.</td></tr>')+'</tbody></table></div>',"inspections");
+ const search=panel("Vessel search","ship",'<div class="panel-body"><form id="dashSearchForm" class="dash-search-form"><input name="query" aria-label="Vessel search" placeholder="Vessel name, registration or ID" required><button class="button button-primary">Search</button></form></div>');
+ const actions=panel("Quick actions","shield",'<div class="panel-body quick-actions">'+(inspector?quick("QR Code Lookup (Demo)","qr","data-action","qr-lookup")+quick("New Inspection","clipboard","data-action","new-inspection"):'')+quick("Search Vessel","search","data-view-link","vessels")+quick("Review Documents","file","data-view-link","documents")+(role.views.includes("reports")?quick("Generate report","chart","data-view-link","reports"):'')+'</div>');
+ const groups=[["Active","#25955b"],["For review","#e5a322"],["Inactive","#899bb2"]].map(([name,color])=>({name,color,n:vs.filter(v=>v.status===name).length}));let offset=0;const stops=groups.map(g=>{const x=offset;offset+=vs.length?g.n/vs.length*100:0;return g.color+" "+x+"% "+offset+"%";}).join(",");
+ const chart=panel("Vessel status","ship",'<div class="panel-body status-layout"><div class="status-donut" style="background:'+(vs.length?"conic-gradient("+stops+")":"#e4ebf3")+'" role="img" aria-label="Sample vessel status distribution"><div class="donut-center"><strong>'+vs.length+'</strong><small>Total vessels</small></div></div><div class="status-legend">'+groups.map(g=>'<div class="legend-row"><span class="legend-dot" style="background:'+g.color+'"></span><span>'+g.name+'</span><strong>'+g.n+'</strong></div>').join("")+'</div></div>',"vessels");
+ const alerts=[...ds.filter(d=>d.status!=="Valid").map(d=>({title:d.status==="Expired"?"Document expired":"Document renewal reminder",detail:d.vessel+" · "+d.type+" · "+d.expiry,icon:"file",tone:d.status==="Expired"?"red":"amber"})),...ins.filter(i=>i.status==="Submitted"||i.status==="Returned").map(i=>({title:i.status==="Returned"?"Inspection returned":"Inspection awaiting review",detail:i.vessel+" · "+i.id,icon:"clipboard",tone:"amber"}))];
+ const notices=panel("Recent notifications","bell",'<div class="panel-body activity-list">'+(alerts.map(r=>'<div class="activity-item"><span class="activity-icon tone-'+r.tone+'">'+uiIcon(r.icon)+'</span><div><strong>'+safe(r.title)+'</strong><p>'+safe(r.detail)+'</p></div><span class="small muted">Sample</span></div>').join("")||'<p class="small muted">No sample alerts in this workspace.</p>')+'</div>',"notifications");
+ return header+banner+metrics+'<section class="dashboard-grid"><div class="dash-column">'+table+(inspector?search:"")+'</div><div class="dash-column">'+(inspector?actions+notices:chart)+'</div></section>'+(!inspector?'<section class="dash-full">'+notices+'</section>':'')+'<p class="dashboard-note">Thesis prototype · Illustrative sample records only. Not an official PCG system.</p>';
+}
 function vesselsView() {
   const rows = authorizedRows(vessels).map(v => `<tr><td class="primary-cell">${v.name}<span class="secondary-line">${v.id}</span></td><td>${v.registration}</td><td>${v.type}</td><td>${v.station}</td><td>${badge(v.status)}</td><td><button class="row-action" data-action="view-vessel">Open record</button></td></tr>`).join("");
   const canRegister = ["station", "records"].includes(state.role);
@@ -134,7 +135,7 @@ function inspectionsView() {
 }
 
 function documentsView() {
-  const rows = documents.map(d => `<tr><td class="primary-cell">${d.vessel}<span class="secondary-line">${d.number}</span></td><td>${d.type}</td><td>${d.expiry}</td><td>${badge(d.verification)}</td><td>${badge(d.status)}</td><td><button class="row-action" data-action="view-document">Open document</button></td></tr>`).join("");
+  const rows = scopedDocuments().map(d => `<tr><td class="primary-cell">${d.vessel}<span class="secondary-line">${d.number}</span></td><td>${d.type}</td><td>${d.expiry}</td><td>${badge(d.verification)}</td><td>${badge(d.status)}</td><td><button class="row-action" data-action="view-document">Open document</button></td></tr>`).join("");
   return `${pageHeader("MODULE 5", "Document Management", "Maintain approved vessel documents, validity dates, verification status, file access, and version history.", `<button class="button button-primary" data-action="upload-document">Upload document</button>`)}
     <div class="toolbar"><div class="toolbar-group"><input placeholder="Search vessel, document type, or number" /><select><option>All document types</option><option>Certificate of Registry</option><option>Safety Certificate</option><option>Insurance</option></select><select><option>All validity statuses</option><option>Valid</option><option>Expiring soon</option><option>Expired</option></select></div></div>
     <div class="table-wrap"><table class="data-table"><thead><tr><th>Vessel / Document no.</th><th>Document type</th><th>Expiration</th><th>Verification</th><th>Validity</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -202,7 +203,13 @@ const renderers = { dashboard: dashboardView, vessels: vesselsView, inspections:
 function renderView(view) {
   if (!roles[state.role].views.includes(view)) view = "dashboard";
   state.view = view;
-  document.querySelector("#currentViewLabel").textContent = viewNames[view];
+  appShell.classList.toggle("inspector-dashboard",state.role==="inspector");
+  appShell.classList.toggle("admin-dashboard",["regional","station","records"].includes(state.role));
+  const title=document.querySelector("#currentViewLabel");
+  title.textContent=view==="dashboard"?(state.role==="inspector"?"Inspector Dashboard":"MEPG VesselWatch"):viewNames[view];
+  document.querySelector("#inspectorSubtitle").textContent=view==="dashboard"&&state.role==="inspector"?"Conduct inspections, verify vessel information, and manage inspection records.":"";
+  document.querySelector("#globalSearch").parentElement.classList.toggle("is-hidden",!roles[state.role].views.includes("vessels") || (state.role==="inspector"&&view==="dashboard"));
+  document.querySelector(".brand-description").classList.toggle("is-hidden",view!=="dashboard");
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("is-active", item.dataset.view === view));
   viewContainer.innerHTML = renderers[view]();
   viewContainer.focus({ preventScroll: true });
@@ -214,6 +221,8 @@ function applyRole() {
   const role = roles[state.role];
   document.querySelector("#accountInitials").textContent = role.initials;
   document.querySelector("#accountRole").textContent = role.label;
+  document.querySelector("#topbarInitials").textContent = role.initials;
+  document.querySelector("#topbarRoleText").textContent = ["regional","station"].includes(state.role)?"Administrator":state.role==="inspector"?"Inspector":role.label;
   document.querySelector("#accountStation").textContent = role.allStations ? "All authorized stations" : `${state.station} Station`;
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("is-hidden", !role.views.includes(item.dataset.view)));
   renderView("dashboard");
@@ -231,13 +240,13 @@ function formField(label, control, full = false) {
 }
 
 const stationOptions = stations.map(s => `<option>${s.name}</option>`).join("");
-const vesselOptions = vessels.map(v => `<option>${v.name} · ${v.id}</option>`).join("");
+const vesselOptions = () => authorizedRows(vessels).map(v => `<option>${v.name} · ${v.id}</option>`).join("");
 
 function openDialog(action) {
   const forms = {
     "new-vessel": { kicker: "VESSEL REGISTRY", title: "Register vessel record", save: "Save vessel draft", body: `<div class="form-grid">${formField("Vessel name", `<input required placeholder="Official vessel name" />`)}${formField("Official registration number", `<input required placeholder="Registration number" />`)}${formField("Vessel type", `<select><option>Passenger</option><option>Cargo</option><option>Tanker</option><option>Fishing vessel</option><option>Other</option></select>`)}${formField("Responsible station", `<select>${stationOptions}</select>`)}${formField("Owner / operator", `<input placeholder="Approved owner or operator" />`)}${formField("Home port", `<input placeholder="Home port" />`)}</div>` },
-    "new-inspection": { kicker: "INSPECTION MANAGEMENT", title: "Create inspection draft", save: "Save inspection draft", body: `<div class="form-grid">${formField("Registered vessel", `<select>${vesselOptions}</select>`, true)}${formField("Inspection date", `<input type="date" />`)}${formField("Inspection type", `<select><option>Routine</option><option>Document verification</option><option>Follow-up</option></select>`)}${formField("Findings and observations", `<textarea placeholder="Record factual observations"></textarea>`, true)}${formField("Approved evidence", `<input type="file" multiple /><small>Prototype only. Production must validate file type, size, and access.</small>`, true)}</div>` },
-    "upload-document": { kicker: "DOCUMENT MANAGEMENT", title: "Upload vessel document", save: "Save document draft", body: `<div class="form-grid">${formField("Registered vessel", `<select>${vesselOptions}</select>`, true)}${formField("Document type", `<select><option>Certificate of Vessel Registry</option><option>Safety Certificate</option><option>Insurance</option><option>Other approved type</option></select>`)}${formField("Document number", `<input placeholder="Document number" />`)}${formField("Issue date", `<input type="date" />`)}${formField("Expiration date", `<input type="date" />`)}${formField("Private file", `<input type="file" /><small>Version history is required when renewed.</small>`, true)}</div>` },
+    "new-inspection": { kicker: "INSPECTION MANAGEMENT", title: "Create inspection draft", save: "Save inspection draft", body: `<div class="form-grid">${formField("Registered vessel", `<select>${vesselOptions()}</select>`, true)}${formField("Inspection date", `<input type="date" />`)}${formField("Inspection type", `<select><option>Routine</option><option>Document verification</option><option>Follow-up</option></select>`)}${formField("Findings and observations", `<textarea placeholder="Record factual observations"></textarea>`, true)}${formField("Approved evidence", `<input type="file" multiple /><small>Prototype only. Production must validate file type, size, and access.</small>`, true)}</div>` },
+    "upload-document": { kicker: "DOCUMENT MANAGEMENT", title: "Upload vessel document", save: "Save document draft", body: `<div class="form-grid">${formField("Registered vessel", `<select>${vesselOptions()}</select>`, true)}${formField("Document type", `<select><option>Certificate of Vessel Registry</option><option>Safety Certificate</option><option>Insurance</option><option>Other approved type</option></select>`)}${formField("Document number", `<input placeholder="Document number" />`)}${formField("Issue date", `<input type="date" />`)}${formField("Expiration date", `<input type="date" />`)}${formField("Private file", `<input type="file" /><small>Version history is required when renewed.</small>`, true)}</div>` },
     "new-loading": { kicker: "VESSEL OPERATIONS", title: "Loading / unloading notification", save: "Save operation draft", body: operationForm("loading") },
     "new-bunkering": { kicker: "VESSEL OPERATIONS", title: "Bunkering notification", save: "Save operation draft", body: operationForm("bunkering") },
     "new-user": { kicker: "USER MANAGEMENT", title: "Create personnel account", save: "Save account", body: `<div class="form-grid">${formField("Full name", `<input placeholder="Personnel full name" />`)}${formField("Username", `<input placeholder="Unique username" />`)}${formField("Role", `<select><option>Station Admin</option><option>Inspector Personnel</option><option>Records Officer</option></select>`)}${formField("Assigned station", `<select>${stationOptions}</select>`)}${formField("Account status", `<select><option>Active</option><option>Deactivated</option></select>`)}${formField("Temporary password", `<input type="password" placeholder="Set securely in backend" />`)}</div>` },
@@ -258,7 +267,7 @@ function operationForm(type) {
   const docs = isBunkering
     ? ["Certificate of Vessel Registry", "POL purchase order or bunkering plan", "Product Safety Data Sheet", "Notification form"]
     : ["Certificate of Vessel Registry", "Product Safety Data Sheet", "Bill of Lading / Cargo Manifest", "Notification form"];
-  return `<div class="form-grid">${formField("Registered vessel", `<select>${vesselOptions}</select>`, true)}${formField("Operation location", `<input placeholder="Port, depot, terminal, or anchorage" />`)}${formField("Operation date", `<input type="date" />`)}${formField(isBunkering ? "POL product" : "Product name", `<input placeholder="Approved product name" />`)}${formField("Volume in liters", `<input type="number" min="0" placeholder="0" />`)}${formField("Vessel master / authorized representative", `<input placeholder="Full name" />`, true)}<div class="field full">Required document checklist<div class="checklist">${docs.map(d => `<label><input type="checkbox" /> ${d}</label>`).join("")}</div></div></div>`;
+  return `<div class="form-grid">${formField("Registered vessel", `<select>${vesselOptions()}</select>`, true)}${formField("Operation location", `<input placeholder="Port, depot, terminal, or anchorage" />`)}${formField("Operation date", `<input type="date" />`)}${formField(isBunkering ? "POL product" : "Product name", `<input placeholder="Approved product name" />`)}${formField("Volume in liters", `<input type="number" min="0" placeholder="0" />`)}${formField("Vessel master / authorized representative", `<input placeholder="Full name" />`, true)}<div class="field full">Required document checklist<div class="checklist">${docs.map(d => `<label><input type="checkbox" /> ${d}</label>`).join("")}</div></div></div>`;
 }
 
 document.querySelector("#accessRole").addEventListener("change", event => {
@@ -284,19 +293,24 @@ document.querySelector("#signOutButton").addEventListener("click", () => {
 });
 
 document.querySelector("[data-open-view='notifications']").addEventListener("click", () => renderView("notifications"));
-document.querySelector("#globalSearch").addEventListener("keydown", event => {
-  if (event.key === "Enter" && event.target.value.trim()) {
-    renderView("vessels");
-    showToast(`Showing vessel records matching “${event.target.value.trim()}”.`);
-  }
-});
 
+function filterVessels(q){viewContainer.querySelectorAll(".data-table tbody tr").forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q.trim().toLowerCase()));}
+function searchVessels(q){if(!roles[state.role].views.includes("vessels"))return showToast("Vessel access is not assigned to this demo role.");renderView("vessels");const field=document.querySelector("#tableSearch");if(field){field.value=q;filterVessels(q);}}
+document.querySelector("#globalSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchVessels(e.target.value);}});
+viewContainer.addEventListener("submit",e=>{if(e.target.id==="dashSearchForm"){e.preventDefault();searchVessels(e.target.elements.query.value);}});
+viewContainer.addEventListener("input",e=>{if(e.target.id==="tableSearch")filterVessels(e.target.value);});
+const navIcons={dashboard:"home",vessels:"ship",inspections:"clipboard",documents:"file",operations:"ship",notifications:"bell",stations:"building",reports:"chart",audit:"shield",backup:"database",users:"users"};
+document.querySelectorAll(".nav-item").forEach(b=>{const i=b.querySelector("span");if(i)i.innerHTML=uiIcon(navIcons[b.dataset.view]);});
+document.querySelector(".global-search span").innerHTML=uiIcon("search");
+document.querySelector(".notification-button").innerHTML=uiIcon("bell")+'<span class="notice-dot"></span>';
+document.querySelector("#topbarAccount").addEventListener("click",()=>document.querySelector("#signOutButton").click());
 viewContainer.addEventListener("click", event => {
   const viewLink = event.target.closest("[data-view-link]");
   if (viewLink) return renderView(viewLink.dataset.viewLink);
   const actionButton = event.target.closest("[data-action]");
   if (!actionButton) return;
   const action = actionButton.dataset.action;
+  if(action==="qr-lookup"){const q=window.prompt("Enter sample VesselWatch identifier (camera scanning is not implemented)");if(q)searchVessels(q);return;}
   if (["new-vessel", "new-inspection", "upload-document", "new-loading", "new-bunkering", "new-user", "new-station"].includes(action)) return openDialog(action);
   const messages = {
     refresh: "Dashboard data refreshed.", "mark-all-read": "All sample notifications marked as read.", "export-csv": "CSV export will be generated by the backend.", "export-pdf": "PDF export will be generated by the backend.", "run-report": "Sample report prepared for review.", "run-backup": "Test backup request recorded for the technical administrator.", "view-vessel": "Vessel profile detail view is queued for the next build.", "view-inspection": "Inspection workflow detail opened in the full implementation.", "view-document": "Authorized document preview requires private backend storage.", "view-operation": "Operation detail opened in the full implementation.", "view-audit": "Protected audit detail is read-only.", "edit-user": "Account management requires backend authentication."
