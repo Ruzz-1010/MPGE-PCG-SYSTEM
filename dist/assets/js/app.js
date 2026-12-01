@@ -63,6 +63,9 @@ const viewNames = {
 
 const statusClass = value => {
   const text = value.toLowerCase();
+  if (text.includes("non-compliant")) return "status-red";
+  if (text.includes("compliant")) return "status-green";
+  if (text.includes("finding")) return "status-amber";
   if (text === "inactive") return "status-gray";
   if (text === "deactivated") return "status-red";
   if (["active", "valid", "verified", "reviewed", "online", "successful"].some(x => text.includes(x))) return "status-green";
@@ -100,8 +103,43 @@ function scopedDocuments(){const names=new Set(authorizedRows(vessels).map(v=>v.
 function metric(name,value,detail,tone,icon){return '<article class="metric-card tone-'+tone+'"><div class="metric-top"><span class="metric-symbol">'+uiIcon(icon)+'</span><span class="metric-name">'+name+'</span></div><strong>'+value+'</strong><small>'+detail+'</small></article>';}
 function panel(title,icon,body,link){return '<article class="panel"><div class="panel-head"><h2>'+uiIcon(icon)+title+'</h2>'+(link&&roles[state.role].views.includes(link)?'<button class="panel-link" data-view-link="'+link+'">View all '+uiIcon("arrow")+'</button>':'')+'</div>'+body+'</article>';}
 function quick(label,icon,attr,value){return '<button class="quick-action" '+attr+'="'+value+'">'+uiIcon(icon)+label+'<span class="quick-arrow">'+uiIcon("arrow")+'</span></button>';}
+
+function regionalAdminDashboard(){
+ const adminInspections=[
+  {id:"INS-2026-0142",vessel:"M/V Palawan Star",type:"Passenger Vessel",date:"Nov 30, 2026",result:"Compliant"},
+  {id:"INS-2026-0141",vessel:"M/T Isla Verde",type:"Tanker",date:"Nov 29, 2026",result:"Compliant"},
+  {id:"INS-2026-0140",vessel:"M/V San Vicente",type:"Cargo Vessel",date:"Nov 29, 2026",result:"With Findings"},
+  {id:"INS-2026-0139",vessel:"M/V Coron Explorer",type:"Tourist Vessel",date:"Nov 28, 2026",result:"Compliant"},
+  {id:"INS-2026-0138",vessel:"M/V El Nido Breeze",type:"Passenger Vessel",date:"Nov 28, 2026",result:"Non-Compliant"}
+ ];
+ const metricCard=(label,value,tone,icon,trend)=>'<article class="metric-card admin-metric tone-'+tone+'"><div class="metric-top"><span class="metric-symbol">'+uiIcon(icon)+'</span><span class="metric-name">'+label+'</span></div><div class="admin-metric-value"><strong>'+value+'</strong><span class="metric-trend '+(tone==="red"?"trend-red":tone==="amber"?"trend-amber":"trend-green")+'">↑ '+trend+'</span></div></article>';
+ const inspectionRows=adminInspections.map(item=>'<tr><td class="primary-cell">'+safe(item.id)+'</td><td class="primary-cell">'+safe(item.vessel)+'</td><td>'+safe(item.type)+'</td><td>'+safe(item.date)+'</td><td>'+badge(item.result)+'</td><td><button class="icon-button" data-view-link="inspections" aria-label="Open '+safe(item.id)+'">'+uiIcon("eye")+'</button></td></tr>').join("");
+ const mobileInspectionRows=adminInspections.map(item=>'<article class="mobile-inspection-card"><div class="mobile-inspection-head"><span>'+safe(item.id)+'</span>'+badge(item.result)+'</div><h3>'+safe(item.vessel)+'</h3><p>'+safe(item.type)+'<span aria-hidden="true"> · </span>'+safe(item.date)+'</p><button class="mobile-record-link" data-view-link="inspections">View inspection '+uiIcon("arrow")+'</button></article>').join("");
+ const statusGroups=[
+  {name:"Active",value:342,percent:"80.1%",color:"#43aa55"},
+  {name:"Under Inspection",value:28,percent:"6.6%",color:"#1478e8"},
+  {name:"With Findings",value:20,percent:"4.7%",color:"#ffb51b"},
+  {name:"Non-Compliant",value:37,percent:"8.7%",color:"#ff4d55"}
+ ];
+ let statusOffset=0;
+ const statusStops=statusGroups.map(group=>{const start=statusOffset;statusOffset+=group.value/427*100;return group.color+" "+start+"% "+statusOffset+"%";}).join(",");
+ const notices=[
+  {title:"Document Expiring Soon",detail:"The Pollution Prevention Certificate of M/V Coron Explorer will expire in 7 days.",time:"10:24 AM",icon:"file",tone:"red"},
+  {title:"Inspection Scheduled",detail:"Inspection for M/T Isla Verde is scheduled for Dec 3, 2026 at 9:00 AM.",time:"9:12 AM",icon:"clipboard",tone:"amber"},
+  {title:"Clearance Issued",detail:"Environmental Compliance Clearance issued to M/V Palawan Star.",time:"Yesterday, 4:37 PM",icon:"shield",tone:"green"},
+  {title:"New Vessel Registration",detail:"M/V Balabac Queen was registered and is ready for initial inspection.",time:"Yesterday, 11:05 AM",icon:"users",tone:"blue"}
+ ];
+ return '<div class="dash-header admin-reference-header"><div><p class="section-label">DASHBOARD</p><h1>Welcome, Administrator!</h1><p>System overview of vessel registration, inspections, documents, and clearance records for MEPG – Palawan.</p></div><button class="dashboard-date" type="button" aria-label="Dashboard reporting date">'+uiIcon("clock")+' Nov 30, 2026 <span>⌄</span></button></div>'+
+  '<section class="metric-grid dash-metrics admin-reference-metrics">'+metricCard("Total Registered<br>Vessels","427","blue","ship","3.1%")+metricCard("Pending<br>Inspections","28","amber","clipboard","12.0%")+metricCard("Expiring<br>Documents","37","red","file","19.4%")+metricCard("Clearance<br>Records","386","green","shield","5.5%")+'</section>'+
+  '<section class="dashboard-grid admin-reference-grid"><article class="panel admin-inspections-panel"><div class="panel-head"><h2>'+uiIcon("clipboard")+'Recent Inspections</h2><button class="panel-link" data-view-link="inspections">View All Inspections '+uiIcon("arrow")+'</button></div><div class="table-wrap dash-table"><table class="data-table"><thead><tr><th>Inspection No.</th><th>Vessel Name</th><th>Vessel Type</th><th>Inspection Date</th><th>Result</th><th>Actions</th></tr></thead><tbody>'+inspectionRows+'</tbody></table></div><div class="admin-mobile-inspections">'+mobileInspectionRows+'</div></article>'+
+  '<article class="panel admin-status-panel"><div class="panel-head"><h2>'+uiIcon("ship")+'Vessel Status</h2></div><div class="panel-body status-layout"><div class="status-donut" style="background:conic-gradient('+statusStops+')" role="img" aria-label="Demo vessel status distribution"><div class="donut-center"><strong>427</strong><small>Total Vessels</small></div></div><div class="status-legend">'+statusGroups.map(group=>'<div class="legend-row"><span class="legend-dot" style="background:'+group.color+'"></span><span>'+group.name+'</span><strong>'+group.value+' <small>('+group.percent+')</small></strong></div>').join("")+'</div></div></article></section>'+
+  '<section class="dash-full admin-notifications"><article class="panel"><div class="panel-head"><h2>'+uiIcon("bell")+'Recent Notifications</h2><button class="panel-link" data-view-link="notifications">View All Notifications '+uiIcon("arrow")+'</button></div><div class="panel-body activity-list">'+notices.map(item=>'<div class="activity-item"><span class="activity-icon tone-'+item.tone+'">'+uiIcon(item.icon)+'</span><div><strong>'+safe(item.title)+'</strong><p>'+safe(item.detail)+'</p></div><time>'+safe(item.time)+'</time></div>').join("")+'</div></article></section>'+
+  '<p class="dashboard-note">Thesis prototype · Illustrative sample records only. Not an official PCG system.</p>';
+}
+
 function dashboardView(){
  const role=roles[state.role], inspector=state.role==="inspector", technical=state.role==="technical", vs=authorizedRows(vessels), ins=authorizedRows(inspections), ds=scopedDocuments();
+ if(state.role==="regional")return regionalAdminDashboard();
  const header='<div class="dash-header"><div><p class="section-label">DASHBOARD</p><h1>'+(inspector?"Inspector Dashboard":technical?"Technical Dashboard":state.role==="records"?"Welcome, Records Officer!":"Welcome, Administrator!")+'</h1><p>'+safe(role.allStations?"All authorized stations":state.station+" Station")+' · System overview of vessel records, inspections and documents</p></div><span class="demo-label">Thesis prototype · Sample data</span></div>';
  const banner=inspector?'<section class="inspector-banner"><div class="banner-copy"><h2>Welcome, Inspector!</h2><p>Retrieve vessel information, conduct digital inspections and review document status.</p></div><svg class="banner-art" viewBox="0 0 480 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6fa5c2" d="M0 90 70 34 120 62 190 9 270 72 350 30 480 86V140H0Z"/><path fill="#1c527e" d="M0 92 95 61 150 85 235 43 315 84 420 55 480 81V140H0Z"/><path fill="#15517e" d="M0 98H480V140H0Z"/><g transform="translate(300 55)"><path fill="#f4f8fc" d="M0 43h149l-17 16H20z"/><path fill="#d7e6f4" d="M35 43V23h67v20M55 23V8h27v15"/><path fill="#244b72" d="M41 28h15v10H41zm21 0h15v10H62zm21 0h13v10H83z"/><path stroke="#fff" d="M69 8V0"/></g></svg></section>':'';
  if(technical)return header+'<section class="metric-grid dash-metrics">'+metric("Participating stations",stations.length,"Sample station directory","blue","building")+metric("Online stations",stations.filter(s=>s.status==="Online").length,"Sample connectivity","green","shield")+metric("Backup","Demo","No backup executed","amber","database")+metric("Audit","Demo","Sample history","red","clipboard")+'</section>'+panel("Technical workspace","shield",'<div class="panel-body quick-actions">'+quick("Backup & recovery","database","data-view-link","backup")+quick("Audit trail","clipboard","data-view-link","audit")+quick("Stations","building","data-view-link","stations")+'</div>');
@@ -207,6 +245,7 @@ function renderView(view) {
   state.view = view;
   appShell.classList.toggle("inspector-dashboard",state.role==="inspector");
   appShell.classList.toggle("admin-dashboard",["regional","station","records"].includes(state.role));
+  appShell.classList.toggle("regional-admin-dashboard",state.role==="regional");
   const title=document.querySelector("#currentViewLabel");
   title.textContent=view==="dashboard"?(state.role==="inspector"?"Inspector Dashboard":"MEPG VesselWatch"):viewNames[view];
   document.querySelector("#inspectorSubtitle").textContent=view==="dashboard"&&state.role==="inspector"?"Conduct inspections, verify vessel information, and manage inspection records.":"";
@@ -226,7 +265,12 @@ function applyRole() {
   document.querySelector("#topbarInitials").textContent = role.initials;
   document.querySelector("#topbarRoleText").textContent = ["regional","station"].includes(state.role)?"Administrator":state.role==="inspector"?"Inspector":role.label;
   document.querySelector("#accountStation").textContent = role.allStations ? "All authorized stations" : `${state.station} Station`;
-  document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("is-hidden", !role.views.includes(item.dataset.view)));
+  const navIconNames={dashboard:"home",vessels:"ship",inspections:"clipboard",documents:"file",operations:"clock",notifications:"bell",stations:"building",reports:"chart",audit:"clipboard",backup:"database",users:"users"};
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.classList.toggle("is-hidden", !role.views.includes(item.dataset.view));
+    const marker=item.querySelector("span");
+    if(marker)marker.innerHTML=uiIcon(navIconNames[item.dataset.view]||"file");
+  });
   renderView("dashboard");
 }
 
@@ -287,17 +331,28 @@ function resolveDemoAccount(username, password) {
 
 const accessForm = document.querySelector("#accessForm");
 const accessError = document.querySelector("#accessError");
+const passwordInput = document.querySelector("#accessPassword");
+const passwordToggle = document.querySelector("#passwordToggle");
 function clearAccessError() {
   accessError.hidden = true;
   accessError.textContent = "";
 }
+function setPasswordVisibility(visible) {
+  passwordInput.type = visible ? "text" : "password";
+  passwordToggle.setAttribute("aria-pressed", String(visible));
+  passwordToggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+}
+passwordToggle.addEventListener("click", () => {
+  setPasswordVisibility(passwordInput.type === "password");
+  passwordInput.focus();
+});
 accessForm.addEventListener("input", clearAccessError);
 accessForm.addEventListener("submit", event => {
   event.preventDefault();
   clearAccessError();
-  const passwordInput = document.querySelector("#accessPassword");
   const account = resolveDemoAccount(document.querySelector("#accessUsername").value, passwordInput.value);
   passwordInput.value = "";
+  setPasswordVisibility(false);
   if (!account) {
     accessError.textContent = "Invalid demo credentials or inactive account.";
     accessError.hidden = false;
@@ -319,6 +374,7 @@ document.querySelector("#signOutButton").addEventListener("click", () => {
   accessPage.classList.remove("is-hidden");
   sidebar.classList.remove("is-open");
   accessForm.reset();
+  setPasswordVisibility(false);
   clearAccessError();
   viewContainer.innerHTML = "";
   document.querySelector("#globalSearch").value = "";

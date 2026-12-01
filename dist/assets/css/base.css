@@ -435,3 +435,149 @@ body {background:linear-gradient(150deg,#f7faff,#edf3fb);}
 @media(max-width:1050px){.dashboard-grid,.inspector-dashboard .dashboard-grid{grid-template-columns:1fr}.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dashboard .dash-column{display:grid}.status-layout{min-height:0}.status-donut{width:160px}}
 @media(max-width:900px){.sidebar{width:248px}.topbar{padding:0 14px}.view-container{padding:20px 14px}.topbar-role .role-text{display:none}.topbar-left .brand-title{font-size:1.15rem}}
 @media(max-width:640px){.topbar,.inspector-dashboard .topbar{min-height:64px;height:auto}.inspector-dashboard .topbar-left .brand-title{font-size:1.1rem}.inspector-dashboard .inspector-subtitle{display:none!important}.dash-header{align-items:flex-start}.dash-metrics{gap:8px}.dash-metrics .metric-card{min-height:112px;padding:10px}.dash-metrics .metric-card strong{font-size:1.6rem}.inspector-banner{padding:20px;min-height:145px}.inspector-banner::after{width:100%;opacity:.35}.inspector-banner h2{font-size:1.4rem}.inspector-banner .banner-copy{max-width:100%}.inspector-dashboard .dash-metrics .metric-card{grid-template-columns:30px 1fr;column-gap:7px;padding:10px}.inspector-dashboard .metric-symbol{width:30px;height:30px}.inspector-dashboard .metric-symbol .ui-icon{width:17px;height:17px}.inspector-dashboard .metric-card strong{font-size:1.5rem}.inspector-dashboard .metric-name{font-size:.72rem}.panel-head h2{font-size:1rem}.panel-head{padding:12px}.status-layout{gap:10px}}
+
+/* Regional Administrator dashboard — responsive reference implementation. */
+.nav-item>span {border:0;background:transparent;color:inherit;}
+.nav-item>span .ui-icon {width:22px;height:22px;}
+.nav-item.is-active>span {border:0;color:#fff;}
+
+.regional-admin-dashboard .view-container {
+  background:radial-gradient(circle at 76% 0,#f4f8ff 0,#f8fbff 34%,#f1f6fc 100%);
+}
+
+.admin-reference-header {align-items:center;}
+.admin-reference-header>div {min-width:0;}
+.admin-reference-header p:not(.section-label) {max-width:820px;}
+.dashboard-date {
+  min-height:40px;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  flex:0 0 auto;
+  border:1px solid #cbd7e7;
+  border-radius:9px;
+  padding:0 13px;
+  background:#f9fbfe;
+  color:#15243d;
+  font-size:.8rem;
+  box-shadow:0 1px 2px #102e4c0b;
+}
+.dashboard-date .ui-icon {width:18px;height:18px;}
+.dashboard-date span {margin-left:4px;}
+
+.admin-reference-metrics .admin-metric {
+  min-height:136px;
+  display:flex;
+  flex-direction:column;
+  padding:16px 18px;
+}
+.admin-reference-metrics .admin-metric .metric-top {align-items:center;}
+.admin-reference-metrics .admin-metric .metric-name {font-size:.86rem;line-height:1.28;}
+.admin-metric-value {display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;}
+.admin-reference-metrics .admin-metric-value strong {margin:0;font-size:2.18rem;line-height:1;}
+.metric-trend {display:inline-flex;align-items:center;white-space:nowrap;border-radius:12px;padding:4px 8px;font-size:.69rem;font-weight:700;}
+.trend-green {background:#d9f4e2;color:#138044;}
+.trend-amber {background:#fff0d2;color:#b56d00;}
+.trend-red {background:#ffe2e5;color:#d42d3a;}
+
+.admin-reference-grid {grid-template-columns:minmax(0,1.67fr) minmax(310px,1fr);align-items:stretch;}
+.admin-reference-grid>.panel {min-width:0;margin:0;}
+.admin-reference-grid .panel-head {min-height:62px;}
+.admin-inspections-panel {display:flex;flex-direction:column;}
+.admin-inspections-panel .dash-table {flex:1;}
+.admin-mobile-inspections {display:none;}
+.admin-inspections-panel .data-table {min-width:640px;}
+.admin-inspections-panel .data-table th,
+.admin-inspections-panel .data-table td {padding:10px 9px;font-size:.74rem;}
+.admin-inspections-panel .data-table th {font-size:.66rem;}
+.admin-inspections-panel .status {white-space:nowrap;}
+.admin-status-panel .status-layout {min-height:270px;flex-wrap:nowrap;padding:22px 18px 28px;}
+.admin-status-panel .status-donut {width:clamp(155px,14vw,205px);}
+.admin-status-panel .status-legend {min-width:160px;gap:12px;}
+.admin-status-panel .legend-row {grid-template-columns:12px minmax(90px,1fr) auto;font-size:.72rem;}
+.admin-status-panel .legend-row strong {white-space:nowrap;font-size:.72rem;}
+.admin-status-panel .legend-row small {font-size:.65rem;font-weight:500;}
+
+.admin-notifications {margin-top:20px;}
+.admin-notifications .panel-body {padding:0 20px 16px;}
+.admin-notifications .activity-item {min-width:0;padding:12px 0;}
+.admin-notifications .activity-item>div {min-width:0;}
+.admin-notifications .activity-item time {white-space:nowrap;font-size:.7rem;color:#46546d;}
+
+@media(max-width:1250px){
+  .admin-reference-metrics .admin-metric {padding:14px;}
+  .admin-reference-metrics .admin-metric .metric-name {font-size:.78rem;}
+  .admin-reference-metrics .admin-metric-value strong {font-size:1.9rem;}
+  .metric-trend {padding:3px 6px;font-size:.63rem;}
+  .admin-reference-grid {grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);}
+  .admin-status-panel .status-layout {flex-direction:column;}
+  .admin-status-panel .status-legend {width:100%;}
+}
+
+@media(max-width:1050px){
+  .admin-reference-grid {grid-template-columns:1fr;}
+  .admin-reference-grid>.panel {min-height:0;}
+  .admin-status-panel .status-layout {min-height:0;flex-direction:row;}
+  .admin-status-panel .status-legend {width:auto;}
+}
+
+@media(max-width:760px){
+  .admin-reference-header {align-items:flex-start;flex-direction:column;}
+  .dashboard-date {align-self:flex-start;}
+  .admin-reference-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .admin-reference-metrics .admin-metric {min-height:124px;}
+  .admin-reference-grid .panel-head {align-items:flex-start;}
+  .admin-reference-grid .panel-link {font-size:.68rem;}
+  .admin-inspections-panel .data-table {min-width:680px;}
+  .admin-status-panel .status-layout {flex-direction:column;}
+  .admin-status-panel .status-legend {width:100%;}
+  .admin-notifications .activity-item {grid-template-columns:38px minmax(0,1fr);}
+  .admin-notifications .activity-item time {grid-column:2;margin-top:-5px;}
+}
+
+@media(max-width:480px){
+  .regional-admin-dashboard {overflow-x:hidden;}
+  .regional-admin-dashboard .topbar {min-height:58px;padding:8px 10px;gap:8px;}
+  .regional-admin-dashboard .topbar-left {min-width:0;gap:7px;}
+  .regional-admin-dashboard .topbar-left .brand-title {overflow:hidden;font-size:1rem;text-overflow:ellipsis;white-space:nowrap;}
+  .regional-admin-dashboard .menu-button {width:34px;height:34px;flex:0 0 auto;}
+  .regional-admin-dashboard .topbar-actions {gap:4px;}
+  .regional-admin-dashboard .notification-button {width:32px;height:32px;}
+  .regional-admin-dashboard .topbar-role .account-avatar {width:32px;height:32px;}
+  .regional-admin-dashboard .topbar-role>span:last-child {display:none;}
+  .regional-admin-dashboard .view-container {padding-right:12px;padding-left:12px;}
+  .admin-reference-header {gap:12px;margin-bottom:16px;}
+  .admin-reference-header h1 {font-size:1.58rem;line-height:1.12;}
+  .admin-reference-header p:not(.section-label) {font-size:.8rem;}
+  .dashboard-date {width:100%;min-height:38px;justify-content:space-between;}
+  .admin-reference-metrics {grid-template-columns:1fr;gap:9px;margin-bottom:16px;}
+  .admin-reference-metrics .admin-metric {min-height:76px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 13px;}
+  .admin-reference-metrics .admin-metric .metric-top {gap:10px;}
+  .admin-reference-metrics .metric-symbol {width:38px;height:38px;}
+  .admin-reference-metrics .metric-symbol .ui-icon {width:21px;height:21px;}
+  .admin-reference-metrics .admin-metric .metric-name {font-size:.76rem;}
+  .admin-reference-metrics .admin-metric-value {min-width:72px;flex-direction:column;align-items:flex-end;gap:5px;margin:0;}
+  .admin-reference-metrics .admin-metric-value strong {font-size:1.6rem;}
+  .metric-trend {font-size:.58rem;padding:2px 5px;}
+  .admin-reference-grid .panel-head,.admin-notifications .panel-head {gap:8px;}
+  .admin-reference-grid .panel-head h2,.admin-notifications .panel-head h2 {font-size:.92rem;}
+  .admin-reference-grid .panel-head h2,.admin-notifications .panel-head h2 {min-width:0;}
+  .admin-reference-grid .panel-link,.admin-notifications .panel-link {max-width:108px;white-space:normal;overflow-wrap:anywhere;line-height:1.3;text-align:right;}
+  .admin-inspections-panel .dash-table {display:none;}
+  .admin-mobile-inspections {display:grid;gap:8px;padding:0 10px 10px;}
+  .mobile-inspection-card {border:1px solid #dce5f0;border-radius:9px;padding:11px 12px;background:#f9fbfe;}
+  .mobile-inspection-head {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#53647b;font-size:.67rem;font-weight:700;}
+  .mobile-inspection-head .status {min-height:21px;padding:2px 7px;font-size:.61rem;}
+  .mobile-inspection-card h3 {margin-top:8px;color:#132646;font-size:.86rem;}
+  .mobile-inspection-card p {margin-top:4px;color:#607189;font-size:.69rem;line-height:1.45;}
+  .mobile-record-link {display:flex;align-items:center;gap:5px;margin-top:9px;border:0;padding:0;background:transparent;color:#1159b5;font-size:.7rem;font-weight:700;}
+  .mobile-record-link .ui-icon {width:13px;height:13px;}
+  .admin-status-panel .status-layout {padding:14px 12px 18px;}
+  .admin-status-panel .status-donut {width:142px;}
+  .admin-status-panel .status-legend {min-width:0;}
+  .admin-notifications .panel-body {padding:0 12px 12px;}
+}
+
+@media(max-width:370px){
+  .regional-admin-dashboard .topbar-left .brand-title {max-width:120px;}
+}

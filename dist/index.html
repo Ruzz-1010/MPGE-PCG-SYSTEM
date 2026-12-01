@@ -3,60 +3,59 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <meta name="description" content="MEPG VesselWatch thesis system prototype" />
     <title>MEPG VesselWatch</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/base.css?v=8" />
-    <link rel="stylesheet" href="assets/css/roles.css?v=8" />
+    <link rel="stylesheet" href="assets/css/base.css?v=20261201-mobile2" />
+    <link rel="stylesheet" href="assets/css/roles.css?v=20261201-mobile3" />
   </head>
   <body>
     <section class="access-page" id="accessPage">
-      <div class="access-header">
-        <div class="seal-placeholder" aria-hidden="true">ME</div>
-        <div>
-          <strong>MEPG VesselWatch</strong>
-          <span>Marine Environmental Protection Group – Palawan</span>
-        </div>
-      </div>
-
       <main class="access-content">
-        <div class="access-intro">
-          <p class="section-label">CENTRALIZED RECORDS SYSTEM</p>
-          <h1>Authorized personnel access</h1>
-          <p>This thesis prototype demonstrates station-based vessel records, inspections, documents, reports, and audit controls.</p>
-          <ul class="access-points">
-            <li>Central record access across participating stations</li>
-            <li>Role and station-based workspace permissions</li>
-            <li>Private document and evidence workflow</li>
-          </ul>
-        </div>
-
         <form class="access-card" id="accessForm">
+          <div class="login-brand">
+            <div class="login-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 72"><path d="M32 3 58 12v22c0 18-12 28-26 35C18 62 6 52 6 34V12Z" fill="#0e3a6c" stroke="#0b2c55" stroke-width="2.5"/><path d="M32 19v31M23 30h18M15 38v4c0 7 8 10 17 10s17-3 17-10v-4M15 38l6 5m28-5-6 5" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="15" r="4" stroke="white" stroke-width="2.5" fill="none"/><path d="M11 55q10-7 21 0t21 0" stroke="#48a8e8" stroke-width="4" fill="none"/></svg>
+            </div>
+            <span class="login-brand-divider" aria-hidden="true"></span>
+            <div><strong>MEPG</strong><span>VesselWatch</span></div>
+          </div>
+
+          <p class="login-system-name">Integrated Centralized Vessel Monitoring and Document Management System for the Marine Environmental Protection Group – Palawan</p>
+
           <div class="access-card-head">
-            <p class="section-label">MEPG VESSELWATCH</p>
-            <h2>Sign In</h2>
-            <p>Enter your demonstration account credentials. Your assigned role and station are applied automatically.</p>
+            <h1>Sign In</h1>
+            <p>Access the MEPG VesselWatch system</p>
           </div>
-          <label class="field" for="accessUsername">Username
-            <input id="accessUsername" name="username" type="text" placeholder="Enter username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+
+          <label class="login-field" for="accessUsername">
+            <span class="login-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21v-2.2A6.8 6.8 0 0 1 11.3 12h1.4a6.8 6.8 0 0 1 6.8 6.8V21Z"/></svg></span>
+            <span class="sr-only">Username</span>
+            <input id="accessUsername" name="username" type="text" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
           </label>
-          <label class="field" for="accessPassword">Password
-            <input id="accessPassword" name="password" type="password" placeholder="Enter demo password" autocomplete="current-password" required />
+
+          <label class="login-field" for="accessPassword">
+            <span class="login-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+            <span class="sr-only">Password</span>
+            <input id="accessPassword" name="password" type="password" placeholder="Password" autocomplete="current-password" required />
+            <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button>
           </label>
+
           <p id="accessError" class="access-error" role="alert" hidden></p>
-          <button class="button button-primary button-block" type="submit">Sign In</button>
-          <div class="demo-credentials">
-            <strong>Public demo accounts</strong>
-            <p>Administrator: <code>admin</code> · Inspector: <code>inspector</code></p>
-            <p>Other roles: <code>station</code>, <code>records</code>, <code>technical</code></p>
-            <p>Demo password: <code>demo123</code></p>
+          <button class="login-submit" type="submit"><span aria-hidden="true">↪</span> Sign In</button>
+
+          <div class="login-support">
+            <strong>Need help?</strong>
+            <span>Contact your assigned MEPG – Palawan system administrator.</span>
           </div>
-          <p class="form-note">Static thesis prototype only. Do not enter real PCG credentials. Production authentication and authorization will be enforced by the backend.</p>
+
         </form>
       </main>
-      <footer class="access-footer">Thesis prototype · Requirements pending stakeholder validation</footer>
     </section>
 
     <div class="app-shell is-hidden" id="appShell">
@@ -71,7 +70,7 @@
           <button class="nav-item is-active" data-view="dashboard"><span>DB</span>Dashboard</button>
 
           <p class="nav-heading">Records</p>
-          <button class="nav-item" data-view="vessels"><span>VR</span>Vessel Registry</button>
+          <button class="nav-item" data-view="vessels"><span>VR</span>Vessel Profiles</button>
           <button class="nav-item" data-view="inspections"><span>IN</span>Inspections</button>
           <button class="nav-item" data-view="documents"><span>DC</span>Documents</button>
           <button class="nav-item" data-view="operations"><span>OP</span>Operations</button>
@@ -124,6 +123,6 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="assets/js/app.js?v=8"></script>
+    <script src="assets/js/app.js?v=20261201-mobile2"></script>
   </body>
 </html>
