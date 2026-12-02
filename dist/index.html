@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/base.css?v=20261201-module-polish1" />
-    <link rel="stylesheet" href="assets/css/roles.css?v=20261201-mobile3" />
+    <link rel="stylesheet" href="assets/css/base.css?v=20261201-icons1" />
+    <link rel="stylesheet" href="assets/css/roles.css?v=20261201-icons1" />
   </head>
   <body>
     <section class="access-page" id="accessPage">
@@ -47,7 +47,7 @@
           </label>
 
           <p id="accessError" class="access-error" role="alert" hidden></p>
-          <button class="login-submit" type="submit"><span aria-hidden="true">↪</span> Sign In</button>
+          <button class="login-submit" type="submit"><span class="login-submit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span> Sign In</button>
 
           <div class="login-support">
             <strong>Need help?</strong>
@@ -87,20 +87,20 @@
         <div class="sidebar-account">
           <span class="account-avatar" id="accountInitials">IP</span>
           <div><strong id="accountRole">Inspector Personnel</strong><span id="accountStation">Puerto Princesa Station</span></div>
-          <button id="signOutButton" title="Switch account" aria-label="Switch account">↪</button>
+          <button id="signOutButton" title="Switch account" aria-label="Switch account"></button>
         </div>
       </aside>
 
       <div class="workspace">
         <header class="topbar">
           <div class="topbar-left">
-            <button class="menu-button" id="menuButton" aria-label="Open navigation">☰</button>
+            <button class="menu-button" id="menuButton" aria-label="Open navigation"></button>
             <div><strong class="brand-title" id="currentViewLabel">MEPG VesselWatch</strong><span class="inspector-subtitle" id="inspectorSubtitle"></span></div><span class="brand-description">Integrated Vessel Monitoring and Document Management System<br>for the Marine Environmental Protection Group – Palawan</span>
           </div>
           <div class="topbar-actions">
             <label class="global-search"><span>Search</span><input id="globalSearch" placeholder="Vessel name, registration, or ID" /></label>
             <button class="notification-button" data-open-view="notifications" aria-label="Notifications">5</button>
-            <button type="button" class="topbar-role" id="topbarAccount" title="Switch demonstration account" style="border:0;background:transparent;padding:0"><span class="account-avatar" id="topbarInitials">IP</span><span class="role-text" id="topbarRoleText">Inspector</span><span aria-hidden="true">⌄</span></button>
+            <button type="button" class="topbar-role" id="topbarAccount" title="Switch demonstration account" style="border:0;background:transparent;padding:0"><span class="account-avatar" id="topbarInitials">IP</span><span class="role-text" id="topbarRoleText">Inspector</span><span aria-hidden="true"></span></button>
           </div>
         </header>
 
@@ -123,6 +123,6 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="assets/js/app.js?v=20261201-module-polish1"></script>
+    <script src="assets/js/app.js?v=20261201-icons1"></script>
   </body>
 </html>

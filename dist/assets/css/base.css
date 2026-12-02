@@ -73,7 +73,8 @@ button, select { cursor: pointer; }
 .sidebar-account strong, .sidebar-account span { display: block; min-width: 0; }
 .sidebar-account strong { overflow: hidden; color: var(--white); font-size: 0.73rem; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar-account div > span { margin-top: 3px; overflow: hidden; color: #8fa9b8; font-size: 0.67rem; text-overflow: ellipsis; white-space: nowrap; }
-.sidebar-account button { border: 0; background: transparent; color: #9eb4c1; font-size: 1rem; }
+.sidebar-account button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: #9eb4c1; font-size: 1rem; }
+.sidebar-account button:hover { background: #ffffff12; color: #fff; }
 
 .workspace { min-height: 100vh; margin-left: var(--sidebar-width); }
 .topbar { position: sticky; top: 0; z-index: 10; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 28px; border-bottom: 1px solid var(--gray-200); background: rgba(255, 255, 255, 0.96); }
@@ -256,15 +257,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .topbar-role {display:flex;align-items:center;gap:8px;font-size:.77rem;font-weight:650;white-space:nowrap;color:#0a2851;}
 .topbar-role .account-avatar {display:grid;place-items:center;}
 .view-container {max-width:1600px;padding:25px 28px 48px;outline:none;}
-.ui-icon {width:20px;height:20px;display:inline-block;flex-shrink:0;vertical-align:middle;}
+.ui-icon {width:20px;height:20px;display:block;flex:0 0 auto;overflow:visible;shape-rendering:geometricPrecision;}
+.ui-icon path,.ui-icon circle,.ui-icon rect,.ui-icon ellipse {vector-effect:non-scaling-stroke;}
+.menu-button,.notification-button {place-items:center;}
+.menu-button .ui-icon,.notification-button .ui-icon {width:20px;height:20px;}
+.sidebar-account button .ui-icon {width:18px;height:18px;}
+.topbar-role>span:last-child {display:grid;place-items:center;}
+.topbar-role>span:last-child .ui-icon {width:15px;height:15px;}
 .page-header h1 {color:#0b2143;font-size:clamp(1.65rem,2.6vw,2.15rem);}
 .button {border-radius:8px;}
 .button-primary {background:#124e9f;border-color:#124e9f;}
 .button-primary:hover {background:#0d3b7b;}
 .panel,.module-card,.station-card {border-radius:12px;box-shadow:var(--shadow-sm);}
 .panel-head {border-bottom-color:#e4ebf4;}
-.panel-head h2 {font-size:1.04rem;color:#132646;}
-.panel-head h2 .ui-icon {margin-right:7px;color:#165bb0;}
+.panel-head h2 {display:flex;align-items:center;gap:8px;font-size:1.04rem;color:#132646;}
+.panel-head h2 .ui-icon {color:#165bb0;}
 .panel-link,.row-action {color:#1159b5;}
 .data-table th {background:#edf3fa;color:#344762;text-transform:none;letter-spacing:0;font-size:.76rem;}
 .data-table td {border-color:#e3eaf3;}
@@ -463,7 +470,7 @@ body {background:linear-gradient(150deg,#f7faff,#edf3fb);}
   box-shadow:0 1px 2px #102e4c0b;
 }
 .dashboard-date .ui-icon {width:18px;height:18px;}
-.dashboard-date span {margin-left:4px;}
+.dashboard-date .icon-chevronDown {width:15px;height:15px;margin-left:4px;}
 
 .admin-reference-metrics .admin-metric {
   min-height:136px;

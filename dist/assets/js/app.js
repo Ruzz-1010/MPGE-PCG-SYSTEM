@@ -96,8 +96,28 @@ function authorizedRows(rows, stationKey = "station") {
 }
 
 
-const icons={ship:'<path d="M3 16l9-4 9 4-3 5H6zM6 15V7h12v8M10 7V3h4v4"/>',home:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/>',clipboard:'<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h6"/>',bell:'<path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zM10 20h4"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h4v4h-7z"/>',chart:'<path d="M4 3v18h17M8 16v-5m5 5V6m5 10v-8"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',building:'<path d="M3 21h18M6 21V4h12v17M9 8h1m4 0h1M9 12h1m4 0h1"/>',arrow:'<path d="m9 6 6 6-6 6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'};
-const uiIcon=n=>'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[n]||icons.file)+'</svg>';
+const icons={
+ ship:'<path d="M12 2v6M8 6h8v4M4 13l8-4 8 4-1.4 6.2A2 2 0 0 1 16.65 21h-9.3a2 2 0 0 1-1.95-1.8L4 13Z"/><path d="M4.5 17.5c1.25 0 1.25.8 2.5.8s1.25-.8 2.5-.8 1.25.8 2.5.8 1.25-.8 2.5-.8 1.25.8 2.5.8 1.25-.8 2.5-.8"/>',
+ home:'<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/>',
+ file:'<path d="M6 2.75h8l4 4V21H6z"/><path d="M14 2.75V7h4M9 12h6M9 16h6"/>',
+ clipboard:'<rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h6"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ shield:'<path d="M12 3 20 6v5.5c0 4.7-3.2 7.7-8 9.5-4.8-1.8-8-4.8-8-9.5V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+ qr:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 15h2v6h-6v-2M11 3v4M11 11h4M11 15v6"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>',
+ building:'<path d="M4 21V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16M17 9h3v12M2 21h20"/><path d="M8 7h1M12 7h1M8 11h1M12 11h1M8 15h1M12 15h1M8 21v-3h5v3"/>',
+ history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ logout:'<path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>',
+ chevronDown:'<path d="m7 9.5 5 5 5-5"/>',
+ arrow:'<path d="m9 6 6 6-6 6"/>',
+ eye:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/>'
+};
+const uiIcon=n=>'<svg class="ui-icon icon-'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(icons[n]||icons.file)+'</svg>';
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function scopedDocuments(){const names=new Set(authorizedRows(vessels).map(v=>v.name));return roles[state.role].allStations?documents:documents.filter(d=>names.has(d.vessel));}
 function metric(name,value,detail,tone,icon){return '<article class="metric-card tone-'+tone+'"><div class="metric-top"><span class="metric-symbol">'+uiIcon(icon)+'</span><span class="metric-name">'+name+'</span></div><strong>'+value+'</strong><small>'+detail+'</small></article>';}
@@ -132,7 +152,7 @@ function regionalAdminDashboard(){
   {title:"Clearance Issued",detail:"Environmental Compliance Clearance issued to M/V Palawan Star.",time:"Yesterday, 4:37 PM",icon:"shield",tone:"green"},
   {title:"New Vessel Registration",detail:"M/V Balabac Queen was registered and is ready for initial inspection.",time:"Yesterday, 11:05 AM",icon:"users",tone:"blue"}
  ];
- return '<div class="dash-header admin-reference-header"><div><p class="section-label">DASHBOARD</p><h1>Welcome, Administrator!</h1><p>System overview of vessel registration, inspections, documents, and clearance records for MEPG – Palawan.</p></div><button class="dashboard-date" type="button" aria-label="Dashboard reporting date">'+uiIcon("clock")+' Nov 30, 2026 <span>⌄</span></button></div>'+
+ return '<div class="dash-header admin-reference-header"><div><p class="section-label">DASHBOARD</p><h1>Welcome, Administrator!</h1><p>System overview of vessel registration, inspections, documents, and clearance records for MEPG – Palawan.</p></div><button class="dashboard-date" type="button" aria-label="Dashboard reporting date">'+uiIcon("clock")+' Nov 30, 2026 '+uiIcon("chevronDown")+'</button></div>'+
   '<section class="metric-grid dash-metrics admin-reference-metrics">'+metricCard("Total Registered<br>Vessels","427","blue","ship","3.1%")+metricCard("Pending<br>Inspections","28","amber","clipboard","12.0%")+metricCard("Expiring<br>Documents","37","red","file","19.4%")+metricCard("Clearance<br>Records","386","green","shield","5.5%")+'</section>'+
   '<section class="dashboard-grid admin-reference-grid"><article class="panel admin-inspections-panel"><div class="panel-head"><h2>'+uiIcon("clipboard")+'Recent Inspections</h2><button class="panel-link" data-view-link="inspections">View All Inspections '+uiIcon("arrow")+'</button></div><div class="table-wrap dash-table"><table class="data-table"><thead><tr><th>Inspection No.</th><th>Vessel Name</th><th>Vessel Type</th><th>Inspection Date</th><th>Result</th><th>Actions</th></tr></thead><tbody>'+inspectionRows+'</tbody></table></div><div class="admin-mobile-inspections">'+mobileInspectionRows+'</div></article>'+
   '<article class="panel admin-status-panel"><div class="panel-head"><h2>'+uiIcon("ship")+'Vessel Status</h2></div><div class="panel-body status-layout"><div class="status-donut" style="background:conic-gradient('+statusStops+')" role="img" aria-label="Demo vessel status distribution"><div class="donut-center"><strong>427</strong><small>Total Vessels</small></div></div><div class="status-legend">'+statusGroups.map(group=>'<div class="legend-row"><span class="legend-dot" style="background:'+group.color+'"></span><span>'+group.name+'</span><strong>'+group.value+' <small>('+group.percent+')</small></strong></div>').join("")+'</div></div></article></section>'+
@@ -189,7 +209,7 @@ function stationAdminDashboard(){
   {title:"Document uploaded",detail:"A new Safety Certificate was added to M/V Puerto Princesa Bay.",time:"8:18 AM",tone:"green",icon:"file"},
   {title:"Expiry alert",detail:"Three station documents will expire within 30 days.",time:"Yesterday",tone:"amber",icon:"bell"}
  ];
- return '<div class="dash-header station-admin-header"><div><p class="section-label">STATION DASHBOARD</p><h1>Welcome, Station Administrator!</h1><p>'+safe(state.station)+' Station · Review submissions, personnel assignments, and station record alerts.</p></div><button class="dashboard-date" type="button">'+uiIcon("clock")+' Dec 1, 2026 <span>⌄</span></button></div>'+
+ return '<div class="dash-header station-admin-header"><div><p class="section-label">STATION DASHBOARD</p><h1>Welcome, Station Administrator!</h1><p>'+safe(state.station)+' Station · Review submissions, personnel assignments, and station record alerts.</p></div><button class="dashboard-date" type="button">'+uiIcon("clock")+' Dec 1, 2026 '+uiIcon("chevronDown")+'</button></div>'+
   '<section class="metric-grid dash-metrics station-admin-metrics">'+metricCard("Registered Vessels",station.vessels,"blue","ship","Station registry records")+metricCard("Inspections This Month",station.inspections,"green","clipboard","Completed and in progress")+metricCard("Pending Review",reviewQueue.filter(item=>["Submitted","For review"].includes(item.status)).length,"amber","clock","Requires administrator action")+metricCard("Active Personnel",station.users,"blue","users","Assigned station accounts")+'</section>'+
   '<section class="role-dashboard-grid station-dashboard-grid"><article class="panel role-queue-panel"><div class="panel-head"><div><h2>'+uiIcon("clipboard")+'Station Review Queue</h2><p>Recent submissions from authorized personnel</p></div><button class="panel-link" data-view-link="inspections">View inspections '+uiIcon("arrow")+'</button></div><div class="dash-table role-table"><table class="data-table"><thead><tr><th>Record ID</th><th>Vessel</th><th>Submitted by</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="role-mobile-records">'+mobileRows+'</div></article>'+
   '<div class="role-side-column"><article class="panel"><div class="panel-head"><div><h2>'+uiIcon("users")+'Station Personnel</h2><p>Current duty status</p></div><button class="panel-link" data-view-link="users">Manage '+uiIcon("arrow")+'</button></div><div class="panel-body personnel-list">'+personnel.map(item=>'<div class="personnel-item"><span class="personnel-avatar">'+item.name.split(" ").slice(0,2).map(part=>part[0]).join("")+'</span><div><strong>'+safe(item.name)+'</strong><p>'+safe(item.role)+'</p></div><span class="duty-status">'+safe(item.status)+'</span></div>').join("")+'</div></article>'+panel("Quick Actions","shield",'<div class="panel-body quick-actions">'+quick("Register Vessel","ship","data-action","new-vessel")+quick("Add Personnel Account","users","data-action","new-user")+quick("Review Documents","file","data-view-link","documents")+quick("Generate Station Report","chart","data-view-link","reports")+'</div>')+'</div></section>'+
@@ -393,7 +413,7 @@ function applyRole() {
   document.querySelector("#topbarInitials").textContent = role.initials;
   document.querySelector("#topbarRoleText").textContent = ["regional","station"].includes(state.role)?"Administrator":state.role==="inspector"?"Inspector":role.label;
   document.querySelector("#accountStation").textContent = role.allStations ? "All authorized stations" : `${state.station} Station`;
-  const navIconNames={dashboard:"home",vessels:"ship",inspections:"clipboard",documents:"file",operations:"clock",notifications:"bell",stations:"building",reports:"chart",audit:"clipboard",backup:"database",users:"users"};
+  const navIconNames={dashboard:"home",vessels:"ship",inspections:"clipboard",documents:"file",operations:"clock",notifications:"bell",stations:"building",reports:"chart",audit:"history",backup:"database",users:"users"};
   document.querySelectorAll(".nav-item").forEach(item => {
     item.classList.toggle("is-hidden", !role.views.includes(item.dataset.view));
     const marker=item.querySelector("span");
@@ -516,10 +536,14 @@ function searchVessels(q){if(!roles[state.role].views.includes("vessels"))return
 document.querySelector("#globalSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchVessels(e.target.value);}});
 viewContainer.addEventListener("submit",e=>{if(e.target.id==="dashSearchForm"){e.preventDefault();searchVessels(e.target.elements.query.value);}});
 viewContainer.addEventListener("input",e=>{if(e.target.id==="tableSearch")filterVessels(e.target.value);});
-const navIcons={dashboard:"home",vessels:"ship",inspections:"clipboard",documents:"file",operations:"ship",notifications:"bell",stations:"building",reports:"chart",audit:"shield",backup:"database",users:"users"};
+const navIcons={dashboard:"home",vessels:"ship",inspections:"clipboard",documents:"file",operations:"clock",notifications:"bell",stations:"building",reports:"chart",audit:"history",backup:"database",users:"users"};
 document.querySelectorAll(".nav-item").forEach(b=>{const i=b.querySelector("span");if(i)i.innerHTML=uiIcon(navIcons[b.dataset.view]);});
 document.querySelector(".global-search span").innerHTML=uiIcon("search");
 document.querySelector(".notification-button").innerHTML=uiIcon("bell")+'<span class="notice-dot"></span>';
+document.querySelector("#menuButton").innerHTML=uiIcon("menu");
+document.querySelector("#signOutButton").innerHTML=uiIcon("logout");
+const accountChevron=document.querySelector("#topbarAccount>span:last-child");
+if(accountChevron)accountChevron.innerHTML=uiIcon("chevronDown");
 document.querySelector("#topbarAccount").addEventListener("click",()=>document.querySelector("#signOutButton").click());
 viewContainer.addEventListener("click", event => {
   const viewLink = event.target.closest("[data-view-link]");
